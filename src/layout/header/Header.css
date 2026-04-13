@@ -1,0 +1,22 @@
+
+.page-header {
+    background-color: var(--contrast-color);
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;  
+
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1rem 1.5rem;
+}
+
+.page-header .logo {
+    height: 4rem;
+}
+
+.page-header h1 {
+    font-size: 1.8rem;
+    color: var(--text-color);
+}
