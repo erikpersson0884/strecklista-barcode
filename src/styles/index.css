@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+    --background-color: #33373a;
+    --contrast-color: #242424;
+    --secondary-contrast-color: #4f4f4f;
+
+    --text-color: #ffffff;
+    --secondary-text-color: #bbbbbb;
+
+    --blue-color: #2583E1;
+    --red-color: #C70303;
+    --green-color: #329C3D;
+
+    --border-color: var(--secondary-text-color);
+    --link-color: #09cdda;
+}
+
+
+* {
+    padding: 0;
+    margin: 0;
+}
+
+html {
+    font-size: 16px;
+
+    min-height: 100%;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+
+    font-family: Inter;
+
+    min-height: 100vh;
+}
+
+h1 {
+    font-weight: 500;
+}
+
+h2 {
+    font-size: 1.5rem;
+    font-weight: 500;
+}
+
+h3 {
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+a {
+    color: var(--link-color);
+}
+
+button {
+    background-color: var(--secondary-contrast-color);
+    color: var(--text-color);
+
+    font-weight: normal;
+    text-align: center;
+
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+
+    padding: .5rem 1rem;
+    border: none;
+    border-radius: .2rem;
+}
+
+button>* {
+    flex-grow: 1;
+}
+
+button img {
+    height: 100%;
+    aspect-ratio: 1/1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+select {
+    background-color: var(--secondary-contrast-color);
+    color: var(--text-color);
+
+    padding: .5rem;
+    border-radius: .5rem;
+}
+
+input, textarea {
+    background-color: var(--contrast-color);
+    color: var(--text-color);
+
+    padding: .5rem;
+    border-radius: .5rem;
+    border: 1px solid var(--border-color);
+    
+}
+
+hr {
+    background-color: #fff;
+    
+    width: 100%;
+}
