@@ -10,6 +10,7 @@ declare global {
         nick: string;
         avatarUrl: string;
         balance: number;
+        barcode?: string;
     }
 
     interface Group {

@@ -1,5 +1,5 @@
 import React from "react";
-import { setAuthToken } from "@/api/api"
+import { setAuthToken } from "@/api/axiosInstance";
 
 const LoginPage = () => {
     const [ token, setToken ] = React.useState<string>("");

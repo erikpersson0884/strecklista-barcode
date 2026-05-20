@@ -1,0 +1,37 @@
+.shop-page {
+    flex-direction: row;
+    gap: 8rem;
+
+    box-sizing: border-box;
+    width: 100%;
+    max-height: calc(100vh - 6rem - 2.5rem);
+}
+
+.shop-page>* {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    flex: 1;
+
+    padding: 1.5rem;
+}
+
+.shop-page ul {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.shop-page ul li {
+    background-color: var(--contrast-color);
+    list-style: none;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2rem;
+
+    padding: 1rem;
+    border-radius: 10px;
+}

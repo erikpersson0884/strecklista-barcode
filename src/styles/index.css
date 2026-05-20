@@ -58,7 +58,7 @@ a {
 }
 
 button {
-    background-color: var(--secondary-contrast-color);
+    background-color: var(--contrast-color);
     color: var(--text-color);
 
     font-weight: normal;

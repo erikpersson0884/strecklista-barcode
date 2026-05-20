@@ -18,7 +18,7 @@ const api = {
         try {
             const response = await axiosInstance.post("/group/purchase", { 
                 userId, 
-                items: items,
+                items,
                 comment,
             });
             return true;
