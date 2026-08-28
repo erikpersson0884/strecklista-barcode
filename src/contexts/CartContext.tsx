@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
 import transactionsApi from '@/api/transactionsApi'
+import { useNotificationContext } from './NotificationContext';
 
 
 interface CartContextType {
@@ -7,12 +8,15 @@ interface CartContextType {
     setPayingUser: React.Dispatch<React.SetStateAction<User | null>>;
     cart: ItemInCart[];
     addItemToCart: (item: Item) => void;
+    emptyCart: () => void;
     purchaseCart: () => Promise<boolean>;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+    const { notify } = useNotificationContext();
+
     const [ payingUser, setPayingUser ] = useState<User | null>(null);
     const [ cart, setCart ] = useState<ItemInCart[]>([]);
 
@@ -28,11 +32,13 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     const purchaseCart = async (): Promise<boolean> => {
-        if (!payingUser) return false;
+        if (!payingUser) throw new Error("No paying user set");
+        if (cart.length === 0) throw new Error("Cart is empty");
 
         try {
             const newBalance: number = await transactionsApi.makePurchase(payingUser.id, cart);
             setCart([]);
+            notify('Köp Genomfört', 'success');
             return true;
         }
         catch (error: any) {
@@ -41,11 +47,16 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
     }
 
+    const emptyCart = () => {
+        setCart([]);
+    }
+
     return (
         <CartContext.Provider value={{ 
             payingUser,
             setPayingUser,
             cart,
+            emptyCart,
             addItemToCart,
             purchaseCart
         }}>

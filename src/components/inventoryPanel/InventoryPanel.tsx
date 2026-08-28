@@ -16,8 +16,19 @@ const InventoryPanel: React.FC = () => {
             <ScannerComponent />
 
             <ul>
-                {products.map(item => (
-                    <li key={item.id} onClick={() => addItemToCart(item)}>
+                {[...products]
+                    .sort((a, b) => {
+                        const aHasExternalId = Boolean(a.externalId);
+                        const bHasExternalId = Boolean(b.externalId);
+
+                        if (aHasExternalId !== bHasExternalId) {
+                            return aHasExternalId ? -1 : 1;
+                        }
+
+                        return b.timesPurchased - a.timesPurchased;
+                    })
+                    .map(item => (
+                    <li key={item.id} onClick={() => addItemToCart(item)} className='inventory-item'>
                         <div className='item-icon icon'>
                             <img src={item.icon !== "" ? item.icon : placeholderItemIcon} alt={item.name} height={20} />
                         </div>
@@ -28,14 +39,13 @@ const InventoryPanel: React.FC = () => {
                                 value={item.externalId}
                                 format="CODE128"
                                 className="barcode"
-                                // background="black"
-                                // lineColor="white"
+                                displayValue={false}
                                 height={40}
                                 width={4}
                             />
                         )}
                     </li>
-                ))}
+                    ))}
             </ul>
         </div>
     )

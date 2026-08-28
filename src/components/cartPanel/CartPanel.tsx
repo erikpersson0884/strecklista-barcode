@@ -4,6 +4,7 @@ import placeholderItemIcon from '@/assets/placeholder-item.svg'
 import { useCartContext } from '@/contexts/CartContext'
 import { useUserContext } from '@/contexts/UserContext'
 import Barcode from 'react-barcode'
+import emptyCartIcon from '@/assets/empty-cart.svg'
 
 
 interface ItemInCartProps {
@@ -24,7 +25,7 @@ const ItemInCart: React.FC<ItemInCartProps> = ({item, index}) => {
 }
 
 const CartPanel: React.FC = () => {
-    const { cart, purchaseCart, payingUser, setPayingUser } = useCartContext();
+    const { cart, purchaseCart, payingUser, setPayingUser, emptyCart } = useCartContext();
     const { users } = useUserContext();
 
     const [ errorText, setErrorText ] = useState<string>("");
@@ -42,7 +43,15 @@ const CartPanel: React.FC = () => {
 
     return (
         <div className='shopping-cart panel'>
-            <h2>Kundvagn</h2>
+            <header>
+                <h2>Kundvagn</h2>
+                <button onClick={emptyCart}>
+                    <img src={emptyCartIcon} alt="Töm kundvagn" className='cart-icon' height={40}/>
+                </button>
+            </header>
+
+            <hr />
+            
             <ul>
                 {cart.length === 0 ? <p className='empty-cart'>Kundvagnen är tom</p> : null}
                 <CartItems />
@@ -63,7 +72,7 @@ const CartPanel: React.FC = () => {
                 </select>
             </div>
 
-            <button className='checkout-button' onClick={purchaseCart} disabled={payingUser == null}>
+            <button className='checkout-button' onClick={purchaseCart} disabled={payingUser == null || cart.length === 0}>
                 Strecka
                 <Barcode
                     value="checkout"

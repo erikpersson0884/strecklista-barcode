@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useCartContext } from '@/contexts/CartContext';
 import { useUserContext } from '@/contexts/UserContext';
 import { useInventoryContext } from '@/contexts/InventoryContext';
 
 const ScannerComponent: React.FC = () => {
-    const { setPayingUser, addItemToCart, purchaseCart } = useCartContext();
+    const { setPayingUser, addItemToCart, purchaseCart, payingUser, cart } = useCartContext();
     const { users } = useUserContext();
     const { products: inventory } = useInventoryContext();
 
     const [ barcode, setBarcode ] = useState<string>("");
-
+      const inputRef = useRef<HTMLInputElement>(null);
 
 
     const handleScan = () => {
@@ -30,7 +30,7 @@ const ScannerComponent: React.FC = () => {
             console.log(`User found: ${matchingUser.nick}`);
             setPayingUser(matchingUser);
             setBarcode("");
-        } else if (cleanedBarcode === "checkout") {
+        } else if (cleanedBarcode === "checkout" && payingUser !== null && cart.length > 0) {
             purchaseCart();
             setBarcode("");
         }
@@ -42,6 +42,17 @@ const ScannerComponent: React.FC = () => {
         }
     }, [barcode]);
 
+    useEffect(() => {
+        inputRef.current?.focus();
+    }, []);
+
+    const handleBlur = () => {
+        requestAnimationFrame(() => {
+        if (document.activeElement === document.body) {
+            inputRef.current?.focus();
+        }
+        });
+    };
 
     return (
         <input
@@ -50,6 +61,8 @@ const ScannerComponent: React.FC = () => {
             onChange={(e) => setBarcode(e.target.value)}
             placeholder="Scan barcode..."
             autoFocus
+            ref={inputRef}
+            onBlur={handleBlur}
         /> 
     );
 
