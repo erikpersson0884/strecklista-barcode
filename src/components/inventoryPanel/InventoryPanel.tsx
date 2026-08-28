@@ -28,8 +28,8 @@ const InventoryPanel: React.FC = () => {
                                 value={item.externalId}
                                 format="CODE128"
                                 className="barcode"
-                                background="transparent"
-                                lineColor="white"
+                                // background="black"
+                                // lineColor="white"
                                 height={40}
                                 width={4}
                             />

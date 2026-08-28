@@ -4,7 +4,7 @@ import { useUserContext } from '@/contexts/UserContext';
 import { useInventoryContext } from '@/contexts/InventoryContext';
 
 const ScannerComponent: React.FC = () => {
-    const { setPayingUser, addItemToCart } = useCartContext();
+    const { setPayingUser, addItemToCart, purchaseCart } = useCartContext();
     const { users } = useUserContext();
     const { products: inventory } = useInventoryContext();
 
@@ -13,21 +13,25 @@ const ScannerComponent: React.FC = () => {
 
 
     const handleScan = () => {
+        const cleanedBarcode = barcode.replace(/!/g, "");
+        
         const matchingItem = inventory.find(
-            i => String(i.externalId) === barcode
+            i => String(i.externalId) === cleanedBarcode
         );
-        users.map(user => {
-            console.log(`User: ${user.name}, External ID: ${user.externalId}`);
-        })
         const matchingUser = users.find(
-            u => String(u.externalId) === barcode
+            u => String(u.externalId) === cleanedBarcode
         );
+            console.log(cleanedBarcode);
 
         if (matchingItem) {
             addItemToCart(matchingItem);
             setBarcode("");
         } else if (matchingUser) {
+            console.log(`User found: ${matchingUser.nick}`);
             setPayingUser(matchingUser);
+            setBarcode("");
+        } else if (cleanedBarcode === "checkout") {
+            purchaseCart();
             setBarcode("");
         }
     };

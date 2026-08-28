@@ -32,6 +32,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         try {
             const newBalance: number = await transactionsApi.makePurchase(payingUser.id, cart);
+            setCart([]);
             return true;
         }
         catch (error: any) {

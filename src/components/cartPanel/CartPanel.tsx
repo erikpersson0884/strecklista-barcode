@@ -3,6 +3,7 @@ import './CartPanel.css'
 import placeholderItemIcon from '@/assets/placeholder-item.svg'
 import { useCartContext } from '@/contexts/CartContext'
 import { useUserContext } from '@/contexts/UserContext'
+import Barcode from 'react-barcode'
 
 
 interface ItemInCartProps {
@@ -62,7 +63,14 @@ const CartPanel: React.FC = () => {
                 </select>
             </div>
 
-            <button className='checkout-button' onClick={purchaseCart} disabled={payingUser == null}>Strecka</button>
+            <button className='checkout-button' onClick={purchaseCart} disabled={payingUser == null}>
+                Strecka
+                <Barcode
+                    value="checkout"
+                    format="CODE128"
+                    displayValue={false}
+                />
+            </button>
 
             {errorText && <p className='error'>{errorText}</p>}
         </div>

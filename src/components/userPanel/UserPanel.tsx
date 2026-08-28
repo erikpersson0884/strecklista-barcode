@@ -17,10 +17,10 @@ const UserListItem: React.FC<UserListItemProps> = ({ user, setPayingUser }) => {
                 <img className='barcode' src={user.icon} alt={`${user.nick}'s barcode`} width={50} />
             </div> */}
             <Barcode
-                value="73"
+                value={user.externalId || "missing externalId"}
                 format="CODE128"
-                background="transparent"
-                lineColor="#fff"
+                // background="transparent"
+                // lineColor="#fff"
                 text={user.nick}
                 height={40}
             />
