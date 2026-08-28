@@ -1,0 +1,15 @@
+services:
+
+  client:
+    image: ghcr.io/erikpersson0884/skrubblista:latest
+    container_name: client
+    environment:
+      - VITE_API_URL=http://localhost:8080/api
+      - VITE_STRECKLISTA_CLIENT_ID=01M0ZVKC06485D7YF6SK4TN2XE
+      - VITE_STRECKLISTA_CLIENT_SECRET=2B77DU4TCFEMSPUKNVVS7C6UBBJ64CBNITEOUM27OBBO7GL3ONS0
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.screenit.rule=Host(`screenit.chalmers.it`)"
+      - "traefik.http.routers.screenit.entrypoints=web"
+      - "traefik.http.services.screenit.loadbalancer.server.port=80"
+    restart: unless-stopped

@@ -9,10 +9,12 @@ const ScannerComponent: React.FC = () => {
     const { products: inventory } = useInventoryContext();
 
     const [ barcode, setBarcode ] = useState<string>("");
-      const inputRef = useRef<HTMLInputElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [ scanningCooldown, setScanningCooldown ] = useState<boolean>(false);
 
 
     const handleScan = () => {
+        if (scanningCooldown) return;
         const cleanedBarcode = barcode.replace(/!/g, "");
         
         const matchingItem = inventory.find(
@@ -21,19 +23,21 @@ const ScannerComponent: React.FC = () => {
         const matchingUser = users.find(
             u => String(u.externalId) === cleanedBarcode
         );
-            console.log(cleanedBarcode);
 
         if (matchingItem) {
             addItemToCart(matchingItem);
-            setBarcode("");
         } else if (matchingUser) {
             console.log(`User found: ${matchingUser.nick}`);
             setPayingUser(matchingUser);
-            setBarcode("");
         } else if (cleanedBarcode === "checkout" && payingUser !== null && cart.length > 0) {
             purchaseCart();
-            setBarcode("");
+        } else {
+            return;
         }
+        setBarcode("");
+        setScanningCooldown(true);
+        setTimeout(() => setScanningCooldown(false), 1000);
+        
     };
 
     useEffect(() => {
