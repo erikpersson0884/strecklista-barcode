@@ -4,17 +4,15 @@ import '@/styles/App.css'
 import LoginPage from '@/pages/loginPage/LoginPage';
 import ShopPage from '@/pages/shopPage/ShopPage';
 import Header from '@/layout/header/Header';
-import Footer from '@/layout/footer/Footer';
-import { token } from "@/api/axiosInstance"
-import Providers from '@/contexts/Providers';
+import { useAuth } from '@/contexts/AuthContext';
 
 const App: React.FC = () => {
+    const { isAuthenticated } = useAuth();
     return (
-        <Providers>
+        <>
             <Header />
-            {token ? <ShopPage /> : <LoginPage />}
-            <Footer />
-        </Providers>
+            {isAuthenticated ? <ShopPage /> : <LoginPage />}
+        </>
     )
 }
 

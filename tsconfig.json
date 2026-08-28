@@ -4,7 +4,7 @@
         "allowImportingTsExtensions": true,
         "noEmit": true,
         "jsx": "react-jsx",
-        "module": "es2015",
+        "module": "es2022",
         "moduleResolution": "bundler",
         "forceConsistentCasingInFileNames": true,
         "types": ["node"],
@@ -15,7 +15,7 @@
     "include": [
         "src",
         "src/types"
-    ],
+, "electron"    ],
     "exclude": [
         "node_modules",
         "dist"

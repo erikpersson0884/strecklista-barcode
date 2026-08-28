@@ -1,34 +1,5 @@
-.users-panel {
-    flex: 2;
-}
 
-.users-panel .users {
-    display: flex;
+.user-panel {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 1rem;
-    flex: 1;
-}
-
-.users-panel .user {
-    box-sizing: border-box;
-    width: calc(50% - .5rem);
-}
-
-.users-panel .user .user-info {
-    font-size: 40px;
-
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-
-    flex: 1;
-}
-
-.users-panel .user .icon {
-    width: 5rem;
-}
-
-.users-panel .barcode {
-    width: 70%;
 }
