@@ -1,5 +1,6 @@
 .inventory-panel {
-    width: 100%;
-
+    min-height: 0;
+}
+.inventory-panel ul {
     overflow-y: auto;
 }

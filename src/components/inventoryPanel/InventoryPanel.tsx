@@ -15,7 +15,7 @@ const InventoryPanel: React.FC = () => {
         <div className='inventory-panel panel'>
             <ScannerComponent />
 
-            <ul className=''>
+            <ul>
                 {products.map(item => (
                     <li key={item.id} onClick={() => addItemToCart(item)}>
                         <div className='item-icon icon'>
