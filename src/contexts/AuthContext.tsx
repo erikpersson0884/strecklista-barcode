@@ -7,7 +7,12 @@ interface AuthContextType {
     isLoggingIn: boolean;
     isAuthenticated: boolean;
     logout: () => void;
-    login: () => Promise<void>;
+
+    clientLogin: () => Promise<void>;
+
+    userAuthenticate: () => void;
+    exchangeCodeForToken: (code: string) => Promise<void>;
+
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -69,15 +74,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, []);
 
 
-    const login = async (): Promise<void> => {
+    const clientLogin = async (): Promise<void> => {
         try {
             setIsLoggingIn(true);
-            const token = await authApi.login();
+            const token = await authApi.clientLogin();
             handleTokenUpdate(token);
-            setIsAuthenticated(true);
         } catch (error) {
             console.error("Error exchanging code for token", error);
             notify("Login failed. Please try again\n" + error, "error");
+        } finally {
+            setIsLoggingIn(false);
+        }
+    };
+
+
+    // Login via OAuth2 Authorization Code Flow
+    const userAuthenticate = async (): Promise<void> => {
+        authApi.userAuthenticate();
+    };
+
+    const exchangeCodeForToken = async (code: string): Promise<void> => {
+        try {
+            setIsLoggingIn(true);
+            const { token } = await authApi.userLogin(code);
+            handleTokenUpdate(token);
+        } catch (error) {
+            console.error("Error exchanging code for token", error);
         } finally {
             setIsLoggingIn(false);
         }
@@ -95,7 +117,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             isLoggingIn, 
             isAuthenticated, 
             logout, 
-            login,
+            clientLogin,
+            userAuthenticate,
+            exchangeCodeForToken
         }}>
             {children}
         </AuthContext.Provider>

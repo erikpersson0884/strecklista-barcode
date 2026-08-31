@@ -4,6 +4,7 @@ import '@/styles/App.css'
 import LoginPage from '@/pages/loginPage/LoginPage';
 import ShopPage from '@/pages/shopPage/ShopPage';
 import SettingsPage from '@/pages/settingsPage/SettingsPage';
+import AuthCallbackPage from '@/pages/authCallbackPage/AuthCallbackPage';
 
 import ProtectedRoute from '@/components/protectedRoute/ProtectedRoute';
 
@@ -16,6 +17,7 @@ const App: React.FC = () => {
             <Header />
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/callback" element={<AuthCallbackPage />} />
                 <Route element={<ProtectedRoute/>}>
                     <Route path="/" element={<ShopPage />} />
                     <Route path="/settings" element={<SettingsPage />} />

@@ -5,17 +5,16 @@ import { Navigate } from "react-router-dom";
 
 
 const LoginPage: React.FC = () => {
-    const { login, isAuthenticated } = useAuth();
+    const { clientLogin, userAuthenticate, isAuthenticated } = useAuth();
     const [ hasTried, setHasTried ] = React.useState<boolean>(false);
 
+    // useEffect(() => {
+    //     if ( !isAuthenticated && !hasTried) {
+    //         setHasTried(true);
+    //         login();
+    //     }
+    // }, [isAuthenticated, hasTried, login]);
 
-
-    useEffect(() => {
-        if ( !isAuthenticated && !hasTried) {
-            setHasTried(true);
-            login();
-        }
-    }, [isAuthenticated, hasTried, login]);
 
     if (isAuthenticated) {
         return <Navigate to="/" />;
@@ -24,7 +23,8 @@ const LoginPage: React.FC = () => {
     return (
         <div className="login-page page">
             <h1>Login Page</h1>
-            <button onClick={login}>Login</button>
+            <button onClick={clientLogin}>Login via Client</button>
+            <button onClick={userAuthenticate}>User login via Gamma</button>
         </div>
     );
 };
