@@ -3,15 +3,25 @@ import '@/styles/App.css'
 
 import LoginPage from '@/pages/loginPage/LoginPage';
 import ShopPage from '@/pages/shopPage/ShopPage';
+import SettingsPage from '@/pages/settingsPage/SettingsPage';
+
+import ProtectedRoute from '@/components/protectedRoute/ProtectedRoute';
+
 import Header from '@/layout/header/Header';
-import { useAuth } from '@/contexts/AuthContext';
+import { Routes, Route, Navigate } from 'react-router-dom';
 
 const App: React.FC = () => {
-    const { isAuthenticated } = useAuth();
     return (
         <>
             <Header />
-            {isAuthenticated ? <ShopPage /> : <LoginPage />}
+            <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route element={<ProtectedRoute/>}>
+                    <Route path="/" element={<ShopPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
         </>
     )
 }

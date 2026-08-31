@@ -21,7 +21,8 @@ export const authApi = {
             throw new Error(
                 error.response?.data?.error?.message ||
                 error.response?.data?.message ||
-                "Login failed"
+                error.message ||
+                "Login failed, no additional error information available."
             );
         }
     },

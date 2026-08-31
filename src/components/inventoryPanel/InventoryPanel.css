@@ -1,5 +1,6 @@
 .inventory-panel {
     min-height: 0;
+    width: 100%;
 }
 .inventory-panel ul {
     overflow-y: auto;
@@ -8,5 +9,8 @@
 .inventory-item .barcode {
     margin-left: auto;
     margin-right: 20px;
-    border-radius: 10px;
+}
+
+.inventory-item p {
+    text-transform: capitalize;
 }

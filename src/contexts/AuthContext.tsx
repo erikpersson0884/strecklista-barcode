@@ -16,49 +16,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { notify } = useNotificationContext();
 
     const [ isLoggingIn , setIsLoggingIn ] = useState<boolean>(true);
-    const [ token, setToken ] = useState<string | null>(null);
     const [ isAuthenticated, setIsAuthenticated ] = useState<boolean>(false);
 
-     useEffect(() => {
-        const storedToken = localStorage.getItem('authToken');
-        if (!storedToken) return;
-
+    const handleTokenUpdate = (token: string) => {
         try {
-            const payload = JSON.parse(atob(storedToken.split('.')[1]));
-            if (!payload.exp) return;
+            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (!payload.exp) {
+                setIsLoggingIn(false);
+                return;
+            }
 
             const currentTime = Math.floor(Date.now() / 1000);
-            const timeUntilExpiry = (payload.exp - currentTime) * 1000; // ms
+            const timeUntilExpiry = (payload.exp - currentTime) * 1000;
 
             if (timeUntilExpiry <= 0) {
                 logout();
+                setIsLoggingIn(false);
                 return;
-            } else {
-                setToken(storedToken);
-                setIsAuthenticated(true);
-                setAuthTokenInAxios(storedToken);
             }
 
-            // Set a timer to warn the user shortly before token expires
-            const warningTime = 2 * 60 * 1000; // 2 minutes before expiry
-            const warningTimer = setTimeout(() => {
-                notify(`Session will expire in ${warningTime} min`, "info");
-            }, timeUntilExpiry - warningTime);
+            setAuthTokenInAxios(token);
+            setIsAuthenticated(true);
+            localStorage.setItem("authToken", token);
+            setIsLoggingIn(false);
 
-            // Set a timer to logout automatically when token expires
-            const wasLoggedOutTimer = setTimeout(() => {
+            const warningTimeMs = 2 * 60 * 1000;
+            const warningTimer = setTimeout(() => {
+                notify(`Session will expire in ${warningTimeMs / 60000} min`, "info");
+            }, timeUntilExpiry - warningTimeMs);
+
+            const logoutTimer = setTimeout(() => {
                 notify("Session expired. Please log in again.", "info");
                 logout();
             }, timeUntilExpiry);
 
             return () => {
                 clearTimeout(warningTimer);
-                clearTimeout(wasLoggedOutTimer);
+                clearTimeout(logoutTimer);
             };
-
         } catch (err) {
             console.error('Error parsing token for auto-logout', err);
             logout();
+            setIsLoggingIn(false);
+        }
+    };
+    
+    useEffect(() => { // Check for token in localStorage on mount
+        const storedToken = localStorage.getItem('authToken');
+        if (storedToken) {
+            handleTokenUpdate(storedToken);
         }
     }, []);
 
@@ -67,11 +73,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try {
             setIsLoggingIn(true);
             const token = await authApi.login();
-            setToken(token);
+            handleTokenUpdate(token);
             setIsAuthenticated(true);
-            localStorage.setItem("authToken", token);
         } catch (error) {
             console.error("Error exchanging code for token", error);
+            notify("Login failed. Please try again\n" + error, "error");
         } finally {
             setIsLoggingIn(false);
         }
@@ -79,8 +85,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const logout = (): void => {
         console.log("Logging out");
-        setToken(null);
         setIsAuthenticated(false);
+        setAuthTokenInAxios(null);
         localStorage.removeItem("authToken");
     };
 

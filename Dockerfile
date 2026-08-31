@@ -13,7 +13,7 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
-RUN npm run build -- --mode production
+RUN npm run build -- --mode Production
 
 # Use nginx to serve the built files
 FROM nginx:alpine

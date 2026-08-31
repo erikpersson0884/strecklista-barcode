@@ -7,13 +7,11 @@ const inventoryApi = {
     /**
      * Fetches the inventory data from the API.
      *
-     * @returns {Promise<Item[]>} A promise that resolves to an array of products.
+     * @returns {Promise<Item[]>} A promise that resolves to an array of Items.
      * @throws Will throw an error if the API request fails.
      */
     getInventory: async (): Promise<Item[]> => {
         const response = await api.get("/group/item");
-
-        
         // const parsed = z.array(apiItem).safeParse(response.data.data.items);
         // if (!parsed.success) {
         //     console.error("Zod: Unexpected /group/item response shape:", parsed.error.issues);
@@ -21,8 +19,8 @@ const inventoryApi = {
         // }
         //TODO: Uncomment this line to throw an error when parsing fails when backend has fixed the issue sending object instead of date for createdTime in some items. This is a temporary workaround to allow the app to continue functioning while the backend issue is being resolved.
 
-        // return parsed.data.map(productAdapter);
-        return response.data.data.items.map(itemAdapter);
+        // return parsed.data.map(itemAdapter.apiItemToItem);
+        return response.data.data.items.map(itemAdapter.apiItemToItem);
     },
 
     /**
@@ -33,7 +31,7 @@ const inventoryApi = {
      * @param icon - (Optional) A string representing the icon for the item.
      * @returns A promise that resolves to a boolean indicating whether the item was successfully added.
      */
-    addProduct: async (displayName: string, prices: Price[], icon?: string): Promise<boolean> => {
+    addItem: async (displayName: string, prices: Price[], icon?: string): Promise<boolean> => {
         const response = await api.post("/group/item", {
             displayName: displayName,
             prices: prices,
@@ -45,13 +43,16 @@ const inventoryApi = {
     /**
      * Updates a item with the specified updates.
      *
-     * @param productId - The unique identifier of the item to update.
+     * @param ItemId - The unique identifier of the item to update.
      * @param updates - A partial object containing the fields to update in the item.
      * @returns A promise that resolves to `true` if the update was successful (HTTP status 200),
      *          or `false` otherwise.
      */
-    updateProduct: async (productId: ProductId, updates: Partial<ApiItem>): Promise<boolean> => {
-        const response = await api.patch(`/group/item/${productId}`, updates);
+    updateItem: async (ItemId: ItemId, partialItem: Partial<Item>): Promise<boolean> => {
+        const updates = itemAdapter.partialItemToPartialApiItem(partialItem);
+        console.log(updates);
+        
+        const response = await api.patch(`/group/item/${ItemId}`, updates);
         return response.status === 200;
     },
 
@@ -64,12 +65,12 @@ const inventoryApi = {
      *
      * @throws Will throw an error if the API request fails.
      */
-    deleteProduct: async (id: Id): Promise<boolean> => {
+    deleteItem: async (id: Id): Promise<boolean> => {
         const response = await api.delete(`/group/item/${id}`);
         return response.status === 200;
     },
 
-    refillProduct: async (id: Id, amount: number): Promise<boolean> => {
+    refillItem: async (id: Id, amount: number): Promise<boolean> => {
         const body = {
             items: [
                 {
@@ -82,7 +83,7 @@ const inventoryApi = {
         return response.status === 200 || response.status === 201;
     },
 
-    setProductQuntity: async (id: Id, amount: number): Promise<boolean> => {
+    setItemQuntity: async (id: Id, amount: number): Promise<boolean> => {
         const body = {
             items: [
                 {

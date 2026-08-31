@@ -6,7 +6,7 @@ import { useInventoryContext } from '@/contexts/InventoryContext';
 const ScannerComponent: React.FC = () => {
     const { setPayingUser, addItemToCart, purchaseCart, payingUser, cart } = useCartContext();
     const { users } = useUserContext();
-    const { products: inventory } = useInventoryContext();
+    const { items: inventory } = useInventoryContext();
 
     const [ barcode, setBarcode ] = useState<string>("");
     const inputRef = useRef<HTMLInputElement>(null);
@@ -36,7 +36,10 @@ const ScannerComponent: React.FC = () => {
         }
         setBarcode("");
         setScanningCooldown(true);
-        setTimeout(() => setScanningCooldown(false), 1000);
+        setTimeout(() => {
+            setScanningCooldown(false)
+            setBarcode("");
+        }, 1000);
         
     };
 

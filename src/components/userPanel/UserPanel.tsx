@@ -11,14 +11,10 @@ interface UserListItemProps {
 const UserListItem: React.FC<UserListItemProps> = ({ user, setPayingUser }) => {
     return (
         <li className='user' key={user.id} onClick={() => setPayingUser(user)}>
-
-            {/* <div className='user-info'>
-                <p>{user.nick}</p>
-                <img className='barcode' src={user.icon} alt={`${user.nick}'s barcode`} width={50} />
-            </div> */}
             <Barcode
                 value={user.externalId || "missing externalId"}
                 format="CODE128"
+                className="barcode"
                 // background="transparent"
                 // lineColor="#fff"
                 text={user.nick}
@@ -33,11 +29,14 @@ const UserPanel: React.FC = () => {
     const { users } = useUserContext();
 
     return (
-        <ul className='user-panel panel'>
-            {users.filter(user => (user)).map(user => (
-                <UserListItem key={user.id} user={user} setPayingUser={setPayingUser} />
-            ))}
-        </ul>
+        <div className='user-panel-container'>
+            <p className='section-label'>STRÄCKA PÅ VEM?</p>
+            <ul className='user-panel panel'>
+                {users.filter(user => (user)).map(user => (
+                    <UserListItem key={user.id} user={user} setPayingUser={setPayingUser} />
+                ))}
+            </ul>
+        </div>
     )
 }
 

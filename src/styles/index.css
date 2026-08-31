@@ -9,6 +9,8 @@
 
     --text-color: #ffffff;
     --secondary-text-color: #bbbbbb;
+    /* --text-faint: #6B6478; */
+    --text-faint: #d9d7db;
 
     --blue-color: #2583E1;
     --red-color: #C70303;
@@ -16,6 +18,9 @@
 
     --border-color: var(--secondary-text-color);
     --link-color: #09cdda;
+
+    --button-color: var(--secondary-contrast-color);
+    --button-hover-color: var(--contrast-color);
 }
 
 
@@ -58,7 +63,7 @@ a {
 }
 
 button {
-    background-color: var(--contrast-color);
+    background-color: var(--button-color);
     color: var(--text-color);
 
     font-weight: normal;
@@ -80,16 +85,17 @@ button {
 }
 
 button:hover {
-    background-color: var(--secondary-contrast-color);
+    background-color: var(--button-hover-color);
 
     transform: scale(1.01);
 }
 
 button:disabled {
-    background-color: var(--contrast-color) !important;
+    background-color: var(--contrast-color);
     color: var(--text-color);
+    transform: scale(1);
 
-    cursor: not-allowed !important;
+    cursor: not-allowed;
 }
 
 button>* {
@@ -114,7 +120,7 @@ select {
 }
 
 input, textarea {
-    background-color: var(--contrast-color);
+    background-color: var(--secondary-contrast-color);
     color: var(--text-color);
 
     padding: .5rem;

@@ -13,7 +13,7 @@ interface ItemInCartProps {
 }
 const ItemInCart: React.FC<ItemInCartProps> = ({item, index}) => {
     return (
-        <li key={`${item.id}-${index}`}>
+        <li key={`${item.id}-${index}`} className='cart-item'>
             <div className='item-icon icon'>
                 <img src={item.icon !== "" ? item.icon : placeholderItemIcon} alt={item.name} height={20} />
             </div>
@@ -45,7 +45,7 @@ const CartPanel: React.FC = () => {
         <div className='shopping-cart panel'>
             <header>
                 <h2>Kundvagn</h2>
-                <button onClick={emptyCart}>
+                <button className='empty-cart-button' onClick={emptyCart} title="Töm kundvagn">
                     <img src={emptyCartIcon} alt="Töm kundvagn" className='cart-icon' height={40}/>
                 </button>
             </header>
@@ -73,11 +73,13 @@ const CartPanel: React.FC = () => {
             </div>
 
             <button className='checkout-button' onClick={purchaseCart} disabled={payingUser == null || cart.length === 0}>
-                Strecka
+                
                 <Barcode
                     value="checkout"
                     format="CODE128"
-                    displayValue={false}
+                    className="barcode"
+                    height={60}
+                    text="Strecka"
                 />
             </button>
 

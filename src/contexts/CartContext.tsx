@@ -42,7 +42,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             return true;
         }
         catch (error: any) {
-            console.error("Failed to buy products:", error);
+            console.error("Failed to buy Items:", error);
             return false
         }
     }

@@ -8,15 +8,17 @@ import { useCartContext } from '@/contexts/CartContext'
 import Barcode from 'react-barcode'
 
 const InventoryPanel: React.FC = () => {
-    const { products } = useInventoryContext();
+    const { items } = useInventoryContext();
     const { addItemToCart } = useCartContext();
 
     return (
         <div className='inventory-panel panel'>
+            <p className='section-label'>STRÄCKA PÅ VEM?</p>
+
             <ScannerComponent />
 
             <ul>
-                {[...products]
+                {[...items]
                     .sort((a, b) => {
                         const aHasExternalId = Boolean(a.externalId);
                         const bHasExternalId = Boolean(b.externalId);
@@ -32,7 +34,13 @@ const InventoryPanel: React.FC = () => {
                         <div className='item-icon icon'>
                             <img src={item.icon !== "" ? item.icon : placeholderItemIcon} alt={item.name} height={20} />
                         </div>
-                        <p>{item.name}</p>
+                        <div>
+                            <p>{item.name}</p>
+                            <p className='sub-text'>{Math.max(0, item.amountInStock)} st kvar</p>
+                        </div>
+                        
+                        {/* <p>{item.internalPrice} kr</p> */}
+
 
                         {item.externalId && (
                             <Barcode

@@ -3,52 +3,58 @@ import inventoryApi from '@/api/inventoryApi';
 import { useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { ApiItem } from '@/schemas/api';
+import { useNotificationContext } from './NotificationContext';
 
 
 interface InventoryContextProps {
     isLoadingInventory: boolean;
-    products: Item[];
-    addProduct: (displayName: string, internalPrice: number, icon?: string) => Promise<boolean>;
-    updateProduct: (updatedProduct: Item) => Promise<boolean>;
-    deleteProduct: (id: Id) => Promise<boolean>;
-    toggleFavourite: (id: Id) => Promise<boolean>;
-    refillProduct: (id: Id, amount: number) => Promise<boolean>;
-    getProductById: (id: Id) => Item;
+    items: Item[];
+    addItem: (displayName: string, internalPrice: number, icon?: string) => Promise<boolean>;
+    updateItem: (itemId: Id, updatedItem: Partial<Item>) => Promise<boolean>;
+    deleteItem: (id: Id) => Promise<boolean>;
+    refillItem: (id: Id, amount: number) => Promise<boolean>;
+    getItemById: (id: Id) => Item;
 }
 
 const InventoryContext = createContext<InventoryContextProps | undefined>(undefined);
 
 export const InventoryProvider = ({ children }: { children: ReactNode }) => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, isLoggingIn } = useAuth();
+    const { notify } = useNotificationContext();
 
-    const [isLoadingInventory, setIsLoadingInventory] = useState<boolean>(true);
-    const [products, setProducts] = useState<Item[]>([]);
+    const [ isLoadingInventory, setIsLoadingInventory ] = useState<boolean>(true);
+    const [ items, setItems ] = useState<Item[]>([]);
 
     const fetchInventory = async () => {
+        if (isLoggingIn || !isAuthenticated) return;
+
         try {
-            const newProducts: Item[] = await inventoryApi.getInventory();
-            setProducts(newProducts);
+            const newItems: Item[] = await inventoryApi.getInventory();
+            setItems(newItems);
         } catch (error) {
             console.error('Failed to fetch inventory', error);
         }
     };
 
     useEffect( () => {
+        const getInventory = async () => {
+            setIsLoadingInventory(true);
+            await fetchInventory();
+            setIsLoadingInventory(false);
+        }
         if (!isAuthenticated) return;
+        getInventory();
 
-        setIsLoadingInventory(true);
-        fetchInventory();
-        setIsLoadingInventory(false);
-    }, [isAuthenticated]);
+    }, [isAuthenticated, isLoggingIn]);
 
 
-    const getProductById = (id: Id): Item => {
-        const item = products.find(item => item.id === id);
+    const getItemById = (id: Id): Item => {
+        const item = items.find(item => item.id === id);
         if (!item) throw new Error(`Item with id ${id} not found (in inventory context)`);
         return item;
     };
 
-    const addProduct = async (
+    const addItem = async (
         displayName: string, 
         internalPrice: number, 
         icon?: string
@@ -59,8 +65,9 @@ export const InventoryProvider = ({ children }: { children: ReactNode }) => {
             price: internalPrice
         }];
         try {
-            const success: boolean = await inventoryApi.addProduct(displayName, prices, icon);
+            const success: boolean = await inventoryApi.addItem(displayName, prices, icon);
             fetchInventory();
+            notify(`Vara "${displayName}" har lagts till i inventariet.`, 'success');
             return success;
         } catch (error) {
             console.error('Failed to add item', error);
@@ -68,74 +75,65 @@ export const InventoryProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    const updateProduct = async (updatedProduct: Item): Promise<boolean> => {
-        const item = products.find(item => item.id === updatedProduct.id);
-        if (!item) throw new Error('Item not found');
+    const updateItem = async (itemId: Id, updatedItem: Partial<Item>): Promise<boolean> => {
+        if (!updatedItem.id) throw new Error('Item ID is required for update');
 
-        const updatedFields: Partial<ApiItem> = {};
-
-        if (item.name !== updatedProduct.name) updatedFields.displayName = updatedProduct.name;
-        if (item.available !== updatedProduct.available) updatedFields.visible = updatedProduct.available;
-        if (item.favorite !== updatedProduct.favorite) updatedFields.favorite = updatedProduct.favorite;
-        if (item.icon !== updatedProduct.icon) updatedFields.icon = updatedProduct.icon;
-
-        if (item.internalPrice !== updatedProduct.internalPrice) {
-            updatedFields.prices = [
-                {
-                    price: updatedProduct.internalPrice.toString(),
-                    displayName: 'Internt'
-                }
-            ]
+        const existingItem = items.find(item => item.id === updatedItem.id)
+        if (!existingItem) {
+            notify(`Vara med id "${updatedItem.id}" hittades inte i inventariet.`, 'error');
+            return false;
         }
-        if (Object.keys(updatedFields).length > 0) {
-            const success = await inventoryApi.updateProduct(updatedProduct.id, updatedFields);
+
+        const itemHasChanged = Object.keys(updatedItem).some(key => { // Check if any property has changed
+            return updatedItem[key as keyof Item] !== existingItem[key as keyof Item];
+        });
+
+        if (itemHasChanged) {
+            const success = await inventoryApi.updateItem(itemId, updatedItem);
             fetchInventory();
+            notify(`Vara "${updatedItem.name}" har uppdaterats.`, 'success');
             return success;
+        } else {
+            notify(`Inga ändringar att uppdatera för vara "${updatedItem.name}".`, 'info');
+            return false;
         }
-        return false;
     };
 
-    const refillProduct = async (id: Id, amount: number): Promise<boolean> => {
-        const item = products.find(item => item.id === id);
+    const refillItem = async (id: Id, amount: number): Promise<boolean> => {
+        const item = items.find(item => item.id === id);
         if (!item) throw new Error('Item not found');
 
-        const success = await inventoryApi.refillProduct(id, amount);
+        const success = await inventoryApi.refillItem(id, amount);
         if (success) {
             fetchInventory();
+            notify(`Vara "${item.name}" har fyllts på med ${amount}.`, 'success');
         }
         return success;
     }
 
-    const toggleFavourite = async (id: Id): Promise<boolean> => {
-        const item = products.find(item => item.id === id);
-        if (!item) throw new Error('Item not found');
-
-        const updatedProduct: Item = { ...item, favorite: !item.favorite };
-
-        const success = await updateProduct(updatedProduct);
-        if (success) {
+    const deleteItem = async (id: Id): Promise<boolean> => {
+        if (!items.some(item => item.id === id)) throw new Error('Item not found');
+        try {
+            await inventoryApi.deleteItem(id);
             fetchInventory();
+            notify('Vara har tagits bort från inventariet.', 'success');
+            return true;
+        } catch (error) {
+            console.error('Failed to delete item', error);
+            notify('Misslyckades med att ta bort vara.', 'error');
+            return false;
         }
-        return success;
-    }
-
-    const deleteProduct = async (id: Id): Promise<boolean>  => {
-        if (!products.some(item => item.id === id)) throw new Error('Item not found');
-        const success = await inventoryApi.deleteProduct(id);
-        fetchInventory();
-        return success;
     }
 
     return (
         <InventoryContext.Provider value={{ 
             isLoadingInventory, 
-            products, 
-            addProduct, 
-            updateProduct, 
-            deleteProduct, 
-            toggleFavourite,
-            refillProduct,
-            getProductById
+            items, 
+            addItem, 
+            updateItem, 
+            deleteItem, 
+            refillItem,
+            getItemById
         }}>
             {children}
         </InventoryContext.Provider>

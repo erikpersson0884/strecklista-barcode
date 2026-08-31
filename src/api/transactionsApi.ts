@@ -6,7 +6,7 @@ const transactionsApi = {
     /**
      * Makes a purchase for a user.
      * @param {UserId} userId - The ID of the user making the purchase.
-     * @param {ItemInCart[]} products - The products to be purchased.
+     * @param {ItemInCart[]} Items - The Items to be purchased.
      * @param {string} [comment] - An optional comment for the purchase.
      *
      * @returns {Promise<number>} A promise that resolves to the user's new balance.
@@ -17,7 +17,6 @@ const transactionsApi = {
             const apiItems = items.map(transactionAdapter.ItemInCartToApiItems);
             const response = await api.post("/group/purchase", { 
                 userId: Number(userId), 
-                clientId: 1,
                 items: apiItems,
                 comment,
             });

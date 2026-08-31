@@ -1,4 +1,13 @@
 
+.user-panel-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+
+    margin-top: 1rem;
+}
+
 .user-panel {
     flex-direction: row;
     flex-wrap: wrap;
