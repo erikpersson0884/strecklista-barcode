@@ -3,51 +3,91 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useUserContext } from '@/contexts/UserContext';
 import { useInventoryContext } from '@/contexts/InventoryContext';
 
+const SCAN_CHAR_TIMEOUT = 50;   // ms — max gap between chars to still count as "same scan"
+const SCAN_IDLE_TIMEOUT = 100;  // ms — if no new char for this long, treat scan as finished
+const RESULT_COOLDOWN = 200;   // ms — ignore new scans right after processing one
+
 const ScannerComponent: React.FC = () => {
-    const { setPayingUser, addItemToCart, purchaseCart, payingUser, cart } = useCartContext();
+    const { setPayingUser, addItemToCart, purchaseCart, emptyCart, payingUser, cart } = useCartContext();
     const { users } = useUserContext();
     const { items: inventory } = useInventoryContext();
 
-    const [ barcode, setBarcode ] = useState<string>("");
     const inputRef = useRef<HTMLInputElement>(null);
-    const [ scanningCooldown, setScanningCooldown ] = useState<boolean>(false);
+    const bufferRef = useRef<string>("");
+    const lastCharTimeRef = useRef<number>(0);
+    const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const cooldownRef = useRef<boolean>(false);
 
+    const clearBuffer = () => {
+        bufferRef.current = "";
+        if (inputRef.current) inputRef.current.value = "";
+        if (idleTimerRef.current) {
+            clearTimeout(idleTimerRef.current);
+            idleTimerRef.current = null;
+        }
+    };
 
-    const handleScan = () => {
-        if (scanningCooldown) return;
-        const cleanedBarcode = barcode.replace(/!/g, "");
-        
-        const matchingItem = inventory.find(
-            i => String(i.externalId) === cleanedBarcode
-        );
-        const matchingUser = users.find(
-            u => String(u.externalId) === cleanedBarcode
-        );
+    const processBuffer = () => {
+        const cleanedBarcode = bufferRef.current.replace(/!/g, "").trim();
+        clearBuffer();
+
+        if (cooldownRef.current || cleanedBarcode.length === 0) return;
+
+        const matchingItem = inventory.find(i => String(i.externalId) === cleanedBarcode);
+        const matchingUser = users.find(u => String(u.externalId) === cleanedBarcode);
 
         if (matchingItem) {
             addItemToCart(matchingItem);
         } else if (matchingUser) {
-            console.log(`User found: ${matchingUser.nick}`);
             setPayingUser(matchingUser);
         } else if (cleanedBarcode === "checkout" && payingUser !== null && cart.length > 0) {
             purchaseCart();
+        } else if (cleanedBarcode === "emptyCart") {
+            emptyCart();
         } else {
+            // unrecognized scan — just discard, nothing else to do
             return;
         }
-        setBarcode("");
-        setScanningCooldown(true);
+
+        cooldownRef.current = true;
         setTimeout(() => {
-            setScanningCooldown(false)
-            setBarcode("");
-        }, 1000);
-        
+            cooldownRef.current = false;
+        }, RESULT_COOLDOWN);
     };
 
-    useEffect(() => {
-        if (barcode.length > 0) {
-            handleScan();
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        const now = performance.now();
+
+        // Enter = scanner signaling end-of-scan (most common config)
+        if (e.key === "Enter") {
+            e.preventDefault();
+            processBuffer();
+            return;
         }
-    }, [barcode]);
+
+        // ignore modifier/control keys etc, only care about printable chars
+        if (e.key.length !== 1) return;
+
+        const gap = now - lastCharTimeRef.current;
+        lastCharTimeRef.current = now;
+
+        // if the gap since the last char is too large, this keystroke
+        // starts a *new* scan/input — throw away whatever was buffered
+        // (this is what discards accidental partial garbage)
+        if (gap > SCAN_CHAR_TIMEOUT && bufferRef.current.length > 0) {
+            bufferRef.current = "";
+        }
+
+        bufferRef.current += e.key;
+        if (inputRef.current) inputRef.current.value = bufferRef.current;
+
+        // reset idle timer — if no new char arrives soon, treat as finished
+        // (fallback for scanners that don't send Enter)
+        if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = setTimeout(() => {
+            processBuffer();
+        }, SCAN_IDLE_TIMEOUT);
+    };
 
     useEffect(() => {
         inputRef.current?.focus();
@@ -55,24 +95,24 @@ const ScannerComponent: React.FC = () => {
 
     const handleBlur = () => {
         requestAnimationFrame(() => {
-        if (document.activeElement === document.body) {
-            inputRef.current?.focus();
-        }
+            if (document.activeElement === document.body) {
+                inputRef.current?.focus();
+            }
         });
     };
 
     return (
         <input
             type="text"
-            value={barcode}
-            onChange={(e) => setBarcode(e.target.value)}
+            defaultValue=""
             placeholder="Scan barcode..."
             autoFocus
             ref={inputRef}
+            onKeyDown={handleKeyDown}
+            onChange={() => {}} // value is driven imperatively via bufferRef, not React state
             onBlur={handleBlur}
-        /> 
+        />
     );
-
-}
+};
 
 export default ScannerComponent;

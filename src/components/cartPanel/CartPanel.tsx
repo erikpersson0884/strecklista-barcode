@@ -73,7 +73,14 @@ const CartPanel: React.FC = () => {
             <header>
                 <h2>Kundvagn</h2>
                 <button className='empty-cart-button' onClick={emptyCart} title="Töm kundvagn">
-                    <img src={emptyCartIcon} alt="Töm kundvagn" className='cart-icon' height={40}/>
+                    {/* <img src={emptyCartIcon} alt="Töm kundvagn" className='cart-icon' height={40}/> */}
+                    <Barcode 
+                        value="emptyCart"
+                        format="CODE128"
+                        width={1}
+                        height={20}
+                        text="Töm" 
+                    />
                 </button>
             </header>
 
