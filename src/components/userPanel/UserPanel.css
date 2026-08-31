@@ -12,3 +12,7 @@
     flex-direction: row;
     flex-wrap: wrap;
 }
+
+.user-item:hover {
+    cursor: pointer;
+}

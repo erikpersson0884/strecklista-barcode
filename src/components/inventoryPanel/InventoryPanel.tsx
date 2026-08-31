@@ -31,7 +31,7 @@ const InventoryPanel: React.FC = () => {
                     })
                     .map(item => (
                     <li key={item.id} onClick={() => addItemToCart(item)} className='inventory-item'>
-                        <div className='item-icon icon'>
+                        <div className='icon'>
                             <img src={item.icon !== "" ? item.icon : placeholderItemIcon} alt={item.name} height={20} />
                         </div>
                         <div>

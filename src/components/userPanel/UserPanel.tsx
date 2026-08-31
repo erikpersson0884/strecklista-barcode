@@ -10,7 +10,7 @@ interface UserListItemProps {
 }
 const UserListItem: React.FC<UserListItemProps> = ({ user, setPayingUser }) => {
     return (
-        <li className='user' key={user.id} onClick={() => setPayingUser(user)}>
+        <li className='user-item' key={user.id} onClick={() => setPayingUser(user)}>
             <Barcode
                 value={user.externalId || "missing externalId"}
                 format="CODE128"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import './CartPanel.css'
 import placeholderItemIcon from '@/assets/placeholder-item.svg'
 import { useCartContext } from '@/contexts/CartContext'
@@ -10,11 +10,12 @@ import emptyCartIcon from '@/assets/empty-cart.svg'
 interface ItemInCartProps {
     item: ItemInCart;
     index: number;
+    justAdded: boolean;
 }
-const ItemInCart: React.FC<ItemInCartProps> = ({item, index}) => {
+const ItemInCart: React.FC<ItemInCartProps> = ({item, index, justAdded}) => {
     return (
-        <li key={`${item.id}-${index}`} className='cart-item'>
-            <div className='item-icon icon'>
+        <li key={`${item.id}-${index}`} className={`cart-item ${justAdded ? 'blinking' : ''}`}>
+            <div className={`icon `}>
                 <img src={item.icon !== "" ? item.icon : placeholderItemIcon} alt={item.name} height={20} />
             </div>
 
@@ -29,13 +30,39 @@ const CartPanel: React.FC = () => {
     const { users } = useUserContext();
 
     const [ errorText, setErrorText ] = useState<string>("");
+    const [ blinkingId, setBlinkingId ] = useState<string | null>(null);
+    const prevQuantitiesRef = useRef<Map<string, number>>(new Map());
+
+    useEffect(() => {
+        const prevQuantities = prevQuantitiesRef.current;
+
+        // find an item whose quantity increased (or is brand new)
+        const bumped = cart.find((item) => {
+            const prevQty = prevQuantities.get(item.id) ?? 0;
+            return item.quantity > prevQty;
+        });
+
+        if (bumped) {
+            setBlinkingId(bumped.id);
+            const timeout = setTimeout(() => setBlinkingId(null), 1000);
+            prevQuantitiesRef.current = new Map(cart.map((i) => [i.id, i.quantity]));
+            return () => clearTimeout(timeout);
+        }
+
+        prevQuantitiesRef.current = new Map(cart.map((i) => [i.id, i.quantity]));
+    }, [cart]);
 
 
     const CartItems: React.FC = () => {
         return (
             <>
                 {cart.map((item, index) => (
-                    <ItemInCart key={`${item.id}-${index}`} item={item} index={index} />
+                    <ItemInCart
+                        key={`${item.id}-${index}`}
+                        item={item}
+                        index={index}
+                        justAdded={item.id === blinkingId}
+                    />
                 ))}
             </>
         )
@@ -87,5 +114,5 @@ const CartPanel: React.FC = () => {
         </div>
     )
 }
-
+     
 export default CartPanel;

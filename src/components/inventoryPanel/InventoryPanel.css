@@ -6,6 +6,10 @@
     overflow-y: auto;
 }
 
+.inventory-item:hover {
+    cursor: pointer;
+}
+
 .inventory-item .barcode {
     margin-left: auto;
     margin-right: 20px;

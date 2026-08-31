@@ -58,3 +58,17 @@
         margin: 0;
     }
 }
+
+.shopping-cart .icon {
+    border: 2px solid transparent;
+}
+
+.shopping-cart .blinking {
+    animation: blink .3s ease-in-out;
+}
+
+@keyframes blink {
+    0%      { background-color: var(--secondary-contrast-color); }
+    50%     { background-color: #5b5b5b ; }
+    100%    { background-color: var(--secondary-contrast-color); }
+}
