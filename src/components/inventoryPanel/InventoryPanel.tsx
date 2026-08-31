@@ -15,7 +15,7 @@ const InventoryPanel: React.FC = () => {
         <div className='inventory-panel panel'>
             <p className='section-label'>STRÄCKA PÅ VEM?</p>
 
-            <ScannerComponent />
+            <ScannerComponent className='scanner'/>
 
             <ul>
                 {[...items]
@@ -49,7 +49,7 @@ const InventoryPanel: React.FC = () => {
                                 className="barcode"
                                 displayValue={false}
                                 height={40}
-                                width={4}
+                                width={2}
                             />
                         )}
                     </li>

@@ -7,7 +7,11 @@ const SCAN_CHAR_TIMEOUT = 50;   // ms — max gap between chars to still count a
 const SCAN_IDLE_TIMEOUT = 100;  // ms — if no new char for this long, treat scan as finished
 const RESULT_COOLDOWN = 200;   // ms — ignore new scans right after processing one
 
-const ScannerComponent: React.FC = () => {
+interface ScannerComponentProps {
+    className?: string;
+}
+
+const ScannerComponent: React.FC<ScannerComponentProps> = ({className}) => {
     const { setPayingUser, addItemToCart, purchaseCart, emptyCart, payingUser, cart } = useCartContext();
     const { users } = useUserContext();
     const { items: inventory } = useInventoryContext();
@@ -103,6 +107,7 @@ const ScannerComponent: React.FC = () => {
 
     return (
         <input
+           className={className}
             type="text"
             defaultValue=""
             placeholder="Scan barcode..."

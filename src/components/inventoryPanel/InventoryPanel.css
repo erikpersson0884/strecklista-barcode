@@ -2,6 +2,14 @@
     min-height: 0;
     width: 100%;
 }
+
+.inventory-panel .scanner {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+    opacity: 0;
+}
+
 .inventory-panel ul {
     overflow-y: auto;
 }
