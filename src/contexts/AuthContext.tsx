@@ -6,6 +6,7 @@ import { useNotificationContext } from "./NotificationContext";
 interface AuthContextType {
     isLoggingIn: boolean;
     isAuthenticated: boolean;
+    authenticatedAs: User | Partial<Client> | null;
     logout: () => void;
 
     clientLogin: () => Promise<void>;
@@ -22,6 +23,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const [ isLoggingIn , setIsLoggingIn ] = useState<boolean>(true);
     const [ isAuthenticated, setIsAuthenticated ] = useState<boolean>(false);
+    const [ authenticatedAs, setAuthenticatedAs ] = useState<User | Partial<Client> | null>(null);
 
     const handleTokenUpdate = (token: string) => {
         try {
@@ -77,7 +79,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const clientLogin = async (): Promise<void> => {
         try {
             setIsLoggingIn(true);
-            const token = await authApi.clientLogin();
+            const {token, client}: {token: string, client: Partial<Client>} = await authApi.clientLogin();
+            setAuthenticatedAs(client);
             handleTokenUpdate(token);
         } catch (error) {
             console.error("Error exchanging code for token", error);
@@ -96,8 +99,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const exchangeCodeForToken = async (code: string): Promise<void> => {
         try {
             setIsLoggingIn(true);
-            const { token } = await authApi.userLogin(code);
+            const { token, user } = await authApi.userLogin(code);
             handleTokenUpdate(token);
+            setAuthenticatedAs(user);
         } catch (error) {
             console.error("Error exchanging code for token", error);
         } finally {
@@ -107,6 +111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const logout = (): void => {
         console.log("Logging out");
+        setAuthenticatedAs(null);
         setIsAuthenticated(false);
         setAuthTokenInAxios(null);
         localStorage.removeItem("authToken");
@@ -116,6 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         <AuthContext.Provider value={{ 
             isLoggingIn, 
             isAuthenticated, 
+            authenticatedAs,
             logout, 
             clientLogin,
             userAuthenticate,

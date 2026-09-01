@@ -157,3 +157,25 @@ export const apiGroupClient = z.object({
   description: z.string().nullable().optional(),
 });
 export type ApiGroupClient = z.infer<typeof apiGroupClient>;
+
+// ---Client Response
+export const apiClientLoginResponse = z.object({
+  access_token: z.string(),
+  token_type: z.string(),
+  aud: z.string(),
+  iss: z.string(),
+  iat: z.number().min(0),
+  nbf: z.number(),
+  exp: z.number().min(0),
+  jti: z.string(),
+  scope: z.string(),
+  client: z.object({
+    id: z.string(),
+    displayName: z.string()
+  }),
+  group: z.object({
+    id: z.number(),
+    gammaId: z.string()
+  })
+})
+export type ApiClientLoginReponse = z.infer<typeof apiClientLoginResponse>

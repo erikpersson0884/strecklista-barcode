@@ -9,18 +9,29 @@ import logoutIcon from "@/assets/logout.png";
 
 const Header: React.FC = () => {
     const [ groupAvatarUrl, setGroupAvatarUrl ] = React.useState<string>(fallbackLogo)
-    const { logout, isAuthenticated } = useAuth();
+    const { logout, isAuthenticated, authenticatedAs } = useAuth();
+    const [ username, setUsername] = React.useState<string | null>(null);
+
+    React.useEffect(() => {
+        if (!isAuthenticated || authenticatedAs === null) setUsername(null)
+        else if ("displayName" in authenticatedAs) setUsername(authenticatedAs.displayName || "")
+        else if ("nick" in authenticatedAs) setUsername(authenticatedAs.nick || "")
+        else setUsername("")
+    }, [authenticatedAs, isAuthenticated]);
     
     return (
         <header className="page-header">
                 <Link to="/">
                     <img className= "logo" src={groupAvatarUrl} height={100} alt="logo" onError={(e) => e.currentTarget.src = fallbackLogo} />
                 </Link>
-                <h1>
-                    <Link to="/">
-                        Strecklista
-                    </Link>
-                </h1>
+                <div>
+                    <h1>
+                        <Link to="/">
+                            Strecklista
+                        </Link>
+                    </h1>
+                    <p className="sub-text">{username}</p>
+                </div>
             
                 { isAuthenticated &&
                     <>
