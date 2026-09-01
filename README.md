@@ -29,7 +29,8 @@ Skrubblista is a digital tally system for small communities, such as those at Ch
 
 
 ## Screenshots
-![Screenshot of skrubblista](images/shop.png)
+![Screenshot of skrubblista shoppage](images/shop.png)
+![Screenshot of skrubblista loginpge](images/login.png)
 
 # Getting started
 

@@ -9,7 +9,7 @@ interface AuthContextType {
     authenticatedAs: User | Partial<Client> | null;
     logout: () => void;
 
-    clientLogin: () => Promise<void>;
+    clientLogin: (rememberMe?: boolean) => Promise<void>;
 
     userAuthenticate: () => void;
     exchangeCodeForToken: (code: string) => Promise<void>;
@@ -69,19 +69,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
     
     useEffect(() => { // Check for token in localStorage on mount
-        const storedToken = localStorage.getItem('authToken');
-        if (storedToken) {
-            handleTokenUpdate(storedToken);
+        const checkForToken = async () => {
+            const storedToken: string | null = localStorage.getItem('authToken');
+            const rememberMe: boolean = localStorage.getItem('rememberMe') === 'true';
+
+            if (storedToken) {handleTokenUpdate(storedToken);
+            } else if (rememberMe) {
+                clientLogin();
+                notify("Jag kom ihåg dig kompis!", "info");
+            }
         }
+
+        checkForToken();
     }, []);
 
+    const setRememberMe = (value: boolean) => {
+        localStorage.setItem('rememberMe', value.toString());
+    }
 
-    const clientLogin = async (): Promise<void> => {
+
+    const clientLogin = async (rememberMe?: boolean): Promise<void> => {
         try {
             setIsLoggingIn(true);
             const {token, client}: {token: string, client: Partial<Client>} = await authApi.clientLogin();
             setAuthenticatedAs(client);
             handleTokenUpdate(token);
+            if (rememberMe === true) localStorage.setItem('rememberMe', 'true');
         } catch (error) {
             console.error("Error exchanging code for token", error);
             notify("Login failed. Please try again\n" + error, "error");
@@ -115,6 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsAuthenticated(false);
         setAuthTokenInAxios(null);
         localStorage.removeItem("authToken");
+        localStorage.removeItem("rememberMe");
     };
 
     return (
@@ -125,7 +139,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             logout, 
             clientLogin,
             userAuthenticate,
-            exchangeCodeForToken
+            exchangeCodeForToken,
         }}>
             {children}
         </AuthContext.Provider>
