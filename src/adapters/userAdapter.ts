@@ -10,6 +10,6 @@ export function groupMemberAdapter(apiGroupMember: ApiGroupMember): User {
         nick: apiGroupMember.nick,
         icon: apiGroupMember.avatarUrl,
         balance: apiGroupMember.balance,
-        externalId: apiGroupMember.externalId ? String(apiGroupMember.externalId) : undefined
+        externalId: apiGroupMember.externalId
     };
 }

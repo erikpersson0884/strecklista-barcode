@@ -32,21 +32,24 @@ const ScannerComponent: React.FC<ScannerComponentProps> = ({className}) => {
     };
 
     const processBuffer = () => {
-        const cleanedBarcode = bufferRef.current.replace(/!/g, "").trim();
+        const barcode = bufferRef.current.replace(/[\r\n!]/g, ''); // remove newlines and exclamation marks
+
+        console.log("Scanned barcode:", barcode);
+        console.log("Current paying user:", inventory[1].externalId);
         clearBuffer();
 
-        if (cooldownRef.current || cleanedBarcode.length === 0) return;
+        if (cooldownRef.current || barcode.length === 0) return;
 
-        const matchingItem = inventory.find(i => String(i.externalId) === cleanedBarcode);
-        const matchingUser = users.find(u => String(u.externalId) === cleanedBarcode);
+        const matchingItem = inventory.find(i => String(i.externalId) === barcode);
+        const matchingUser = users.find(u => String(u.externalId) === barcode);
 
         if (matchingItem) {
             addItemToCart(matchingItem);
         } else if (matchingUser) {
             setPayingUser(matchingUser);
-        } else if (cleanedBarcode === "checkout" && payingUser !== null && cart.length > 0) {
+        } else if (barcode === "checkout" && payingUser !== null && cart.length > 0) {
             purchaseCart();
-        } else if (cleanedBarcode === "emptyCart") {
+        } else if (barcode === "emptyCart") {
             emptyCart();
         } else {
             // unrecognized scan — just discard, nothing else to do

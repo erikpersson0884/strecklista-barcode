@@ -9,10 +9,10 @@ interface UpdateItemPopupProps {
 }
 
 const UpdateItemPopup: React.FC<UpdateItemPopupProps> = ({item}) => {
-    const { updateItem, items } = useInventoryContext();
+    const { updateItem } = useInventoryContext();
     const { closeModal } = useModalContext();
 
-    const [ newExternalId, setNewExternalId] = React.useState<string>(item.externalId || '');
+    const [ newExternalId, setNewExternalId] = React.useState<string>((item.externalId || '').replace(/!/g, ''));
 
     const handleUpdateItem = async () => {
         const newItem: Partial<Item> = { externalId: newExternalId, internalPrice: item.internalPrice };
@@ -33,7 +33,7 @@ const UpdateItemPopup: React.FC<UpdateItemPopupProps> = ({item}) => {
                 type="text"
                 id="externalId"
                 value={newExternalId}
-                onChange={(e) => setNewExternalId(e.target.value)}
+                onChange={(e) => setNewExternalId(e.target.value.replace(/!/g, ''))}
             />
         </ActionPopupWindow>
     );

@@ -30,7 +30,7 @@ export const apiGroupUser = z.object({
   user: apiUser,
   group: apiGroup,
   balance: z.number(),
-  externalId: z.number().int().nullable().optional(),
+  externalId: z.string().nullable().optional(),
 });
 export type ApiGroupUser = z.infer<typeof apiGroupUser>;
 
@@ -43,7 +43,7 @@ export const apiGroupMember = z.object({
   nick: z.string(),
   avatarUrl: z.string(),
   balance: z.number(),
-  externalId: z.number().int().nullable().optional(),
+  externalId: z.string().optional(),
 });
 export type ApiGroupMember = z.infer<typeof apiGroupMember>;
 
@@ -54,7 +54,7 @@ export const apiPrice = z.object({
     message: "Price must be a valid number",
   }),
   displayName: z.string(),
-  externalId: z.number().int().nullable().optional(),
+  externalId: z.string().nullable().optional(),
 });
 export type ApiPrice = z.infer<typeof apiPrice>;
 

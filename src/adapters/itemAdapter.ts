@@ -17,7 +17,7 @@ export const itemAdapter = {
             available: apiItem.visible,
             favorite: apiItem.favorite,
             internalPrice: Number(internalPrice.price),
-            externalId: internalPrice.externalId?.toString() ||  undefined,
+            externalId: internalPrice.externalId ?? undefined,
             addedTime: apiItem.createdTime,
             timesPurchased: apiItem.timesPurchased,
             amountInStock: apiItem.stock,
@@ -35,7 +35,7 @@ export const itemAdapter = {
                 {
                     displayName: "Internt",
                     price: item.internalPrice.toString(),
-                    externalId: item.externalId ? Number(item.externalId) : undefined,
+                    externalId: item.externalId,
                 },
             ],
             createdTime: item.addedTime,
@@ -59,7 +59,7 @@ export const itemAdapter = {
                 price.price = partialItem.internalPrice.toString();
             }
             if (partialItem.externalId !== undefined) {
-                price.externalId = Number(partialItem.externalId);
+                price.externalId = partialItem.externalId;
             }
             apiItem.prices = [price as ApiPrice];
         }

@@ -6,9 +6,12 @@ import Barcode from "react-barcode";
 
 interface UserListItemProps {
     user: User;
-    setPayingUser: React.Dispatch<React.SetStateAction<User | null>>;
 }
-const UserListItem: React.FC<UserListItemProps> = ({ user, setPayingUser }) => {
+const UserListItem: React.FC<UserListItemProps> = ({ user }) => {
+    const { setPayingUser } = useCartContext();
+
+    if (!user.externalId) return null;
+
     return (
         <li className='user-item' key={user.id} onClick={() => setPayingUser(user)}>
             <Barcode
@@ -25,7 +28,6 @@ const UserListItem: React.FC<UserListItemProps> = ({ user, setPayingUser }) => {
 }
 
 const UserPanel: React.FC = () => {
-    const { setPayingUser } = useCartContext();
     const { users } = useUserContext();
 
     return (
@@ -33,7 +35,7 @@ const UserPanel: React.FC = () => {
             <p className='section-label'>STRÄCKA PÅ VEM?</p>
             <ul className='user-panel panel'>
                 {users.filter(user => (user)).map(user => (
-                    <UserListItem key={user.id} user={user} setPayingUser={setPayingUser} />
+                    <UserListItem key={user.id} user={user} />
                 ))}
             </ul>
         </div>

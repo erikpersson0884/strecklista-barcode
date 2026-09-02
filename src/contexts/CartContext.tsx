@@ -38,6 +38,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         try {
             const newBalance: number = await transactionsApi.makePurchase(payingUser.id, cart);
             setCart([]);
+            setPayingUser(null);
             notify('Köp Genomfört', 'success');
             return true;
         }
