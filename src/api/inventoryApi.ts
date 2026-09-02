@@ -1,6 +1,5 @@
 import api from "./axiosInstance";
-// import { z } from "zod";
-import { ApiItem } from "../schemas/api";
+import { ApiItem, apiItem } from "../schemas/api";
 import { itemAdapter } from "../adapters/itemAdapter";
 
 const inventoryApi = {
@@ -48,12 +47,22 @@ const inventoryApi = {
      * @returns A promise that resolves to `true` if the update was successful (HTTP status 200),
      *          or `false` otherwise.
      */
-    updateItem: async (ItemId: ItemId, partialItem: Partial<Item>): Promise<boolean> => {
-        const updates = itemAdapter.partialItemToPartialApiItem(partialItem);
-        console.log(updates);
-        
+    updateItem: async (ItemId: ItemId, partialItem: Partial<Item>): Promise<Item> => {
+        const updates: Partial<ApiItem> = itemAdapter.partialItemToPartialApiItem(partialItem);
+        if (Object.keys(updates).length === 0) throw new Error("No updates provided for item update.");
+
         const response = await api.patch(`/group/item/${ItemId}`, updates);
-        return response.status === 200;
+        const updatedItem: ApiItem = response.data.data.item;
+
+        //TODO: Update this when backend is fixed to send correct data type for createdTime. Currently it sends object instead of date for some items, which causes zod parsing to fail.
+
+        // const parsed = apiItem.safeParse(updatedItem);
+        // if (!parsed.success) {
+        //     throw new Error("Failed to parse updated item data " + parsed.error);
+        // } else {
+            // return itemAdapter.apiItemToItem(parsed.data);
+            return itemAdapter.apiItemToItem(response.data.data.item);
+        // }
     },
 
     /**

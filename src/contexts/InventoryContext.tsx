@@ -76,9 +76,7 @@ export const InventoryProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateItem = async (itemId: Id, updatedItem: Partial<Item>): Promise<boolean> => {
-        if (!updatedItem.id) throw new Error('Item ID is required for update');
-
-        const existingItem = items.find(item => item.id === updatedItem.id)
+        const existingItem = items.find(item => item.id === itemId)
         if (!existingItem) {
             notify(`Vara med id "${updatedItem.id}" hittades inte i inventariet.`, 'error');
             return false;
@@ -89,10 +87,10 @@ export const InventoryProvider = ({ children }: { children: ReactNode }) => {
         });
 
         if (itemHasChanged) {
-            const success = await inventoryApi.updateItem(itemId, updatedItem);
+            const newItem: Item = await inventoryApi.updateItem(itemId, updatedItem);
             fetchInventory();
-            notify(`Vara "${updatedItem.name}" har uppdaterats.`, 'success');
-            return success;
+            notify(`Vara "${newItem.name}" har uppdaterats.`, 'success');
+            return newItem !== null;
         } else {
             notify(`Inga ändringar att uppdatera för vara "${updatedItem.name}".`, 'info');
             return false;

@@ -51,13 +51,19 @@ export const itemAdapter = {
         if (partialItem.name !== undefined) apiItem.displayName = partialItem.name;
         if (partialItem.available !== undefined) apiItem.visible = partialItem.available;
         if (partialItem.favorite !== undefined) apiItem.favorite = partialItem.favorite;
-        if (partialItem.internalPrice !== undefined) {
-            apiItem.prices = [{
+        if (partialItem.internalPrice !== undefined || partialItem.externalId !== undefined) {
+            const price: Partial<ApiPrice> = {
                 displayName: "Internt",
-                price: partialItem.internalPrice.toString(),
-                externalId: partialItem.externalId ? Number(partialItem.externalId) : undefined
-            }];
+            };
+            if (partialItem.internalPrice !== undefined) {
+                price.price = partialItem.internalPrice.toString();
+            }
+            if (partialItem.externalId !== undefined) {
+                price.externalId = Number(partialItem.externalId);
+            }
+            apiItem.prices = [price as ApiPrice];
         }
+
         return apiItem;
     }
 }
