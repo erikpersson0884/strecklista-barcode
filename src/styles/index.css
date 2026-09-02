@@ -1,6 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+/* @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap'); */
+/* Imported in index.html instead to avoid FOUT */
 
 :root {
     --background-color: #33373a;
@@ -21,6 +22,8 @@
 
     --button-color: var(--secondary-contrast-color);
     --button-hover-color: var(--contrast-color);
+
+    --header-height: 103px;
 }
 
 

@@ -8,6 +8,7 @@
 
     box-sizing: border-box;
     width: 100%;
+    height: var(--header-height);
     padding: 1rem 0rem;
 
 

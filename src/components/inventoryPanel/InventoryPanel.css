@@ -1,4 +1,8 @@
+
 .inventory-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     min-height: 0;
     width: 100%;
 }
@@ -11,6 +15,8 @@
 }
 
 .inventory-panel ul {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
 }
 

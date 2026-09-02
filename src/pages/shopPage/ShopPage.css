@@ -1,14 +1,15 @@
 .shop-page {
     display: flex;
     flex-direction: row;
+    align-items: flex-start;
     gap: 2rem;
-    
-    flex: 1;
 
     box-sizing: border-box;
-    width: 100%;
     min-height: 0;
-    /* padding-inline: 2rem; */
+    height: calc(100vh - var(--header-height)); /* give it an actual height for 100% children to reference */
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1rem;
 }
 
 .panel {
@@ -28,9 +29,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
     gap: 2rem;
 
     flex: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    height: calc(100%);
 
     /* margin-inline: 3rem; */
 }

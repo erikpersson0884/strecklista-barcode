@@ -7,7 +7,7 @@ import Footer from '@/layout/footer/Footer';
 
 const ShopPage: React.FC = () => {
     return (
-        <div className='shop-page'>
+        <div className='shop-page page'>
             <div className='left-panel'>
                 <UserPanel />
                 <InventoryPanel />

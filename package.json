@@ -16,6 +16,7 @@
         "axios": "^1.15.0",
         "react": "^19.2.4",
         "react-barcode": "^1.6.1",
+        "react-colorful": "^5.8.1",
         "react-dom": "^19.2.4",
         "react-router-dom": "^7.18.2",
         "zod": "^4.4.3"

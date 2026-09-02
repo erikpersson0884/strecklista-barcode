@@ -1,7 +1,8 @@
 import React from "react";
 import "./SettingsPage.css";
-import "@/components/itemManager/ItemManager";
+
 import ItemManager from "@/components/itemManager/ItemManager";
+import StyleManager from "@/components/styleManager/StyleManager";
 
 
 const SettingsPage: React.FC = () => {
@@ -12,6 +13,7 @@ const SettingsPage: React.FC = () => {
                 <p className="sub-text">Här kan du ändra inställningarna</p>
             </header>
             <ItemManager />
+            <StyleManager />
         </div>
     );
 }

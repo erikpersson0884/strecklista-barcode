@@ -3,11 +3,11 @@
 
     flex: 1;
     
+    box-sizing: border-box;
     max-width: 22rem;
-    border-radius: 10px;
+    height: 100%;
     padding: 1.5rem;
-    margin: 1rem;
-    margin-right: 0;
+    border-radius: 10px;
 }
 
 .shopping-cart header {
