@@ -57,6 +57,37 @@
     color: var(--text-faint);
 }
 
+
+/* --- Manager styles --- */
+.manager {
+    background-color: var(--secondary-contrast-color);
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    width: 450px;
+    max-width: 80%;
+    padding: 16px;
+    border-radius: 10px;
+}
+
+.manager ul {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.manager ul li {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+
+
+
 /* --- Notification styles --- */
 .notification-container {
     position: fixed;
@@ -85,5 +116,3 @@
     from { transform: translateY(-20px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
 }
-
-

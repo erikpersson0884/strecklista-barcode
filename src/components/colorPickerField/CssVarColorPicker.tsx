@@ -50,10 +50,10 @@ const CssVarColorPicker: React.FC<CssVarColorPickerProps> = ({
     }, [color, cssVariable]);
 
     return (
-        <div className="css-var-color-picker">
+        <>
             <label>{label}:</label>
             <ColorPickerField color={color} onChange={setColor} />
-        </div>
+        </>
     );
 };
 

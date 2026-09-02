@@ -15,7 +15,7 @@ const ItemManager: React.FC = () => {
     };
 
     return (
-        <div className="item-manager">
+        <div className="item-manager manager">
             <h1>Item Manager</h1>
             <ul>
                 {items.map((item, index) => (

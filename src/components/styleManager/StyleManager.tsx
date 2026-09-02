@@ -4,16 +4,22 @@ import CssVarColorPicker from "@/components/colorPickerField/CssVarColorPicker";
 
 const StyleManager: FC = () => {
 
-    const settings = [
+    interface setting {
+        cssVariable: string;
+        label: string;
+        defaultColor?: string;
+    }
+
+    const settings: setting[] = [
         { cssVariable: "--background-color", label: "Background Color" },
-        { cssVariable: "--text-color", label: "Text Color", defaultColor: "#c71010" },
+        { cssVariable: "--text-color", label: "Text Color" },
         { cssVariable: "--contrast-color", label: "Primary Color" },
+        { cssVariable: "--secondary-contrast-color", label: "Secondary Color" },
     ]
 
     return (
-        <div>
+        <div className="style-manager manager">
             <h1>Style Manager</h1>
-
             <ul>
                 {settings.map((setting, index) => (
                     <li className="style-setting" key={index}>

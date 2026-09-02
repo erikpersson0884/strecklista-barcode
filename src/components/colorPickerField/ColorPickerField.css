@@ -13,9 +13,6 @@
 }
 
 .color-picker-popover {
-    position: absolute;
-    bottom: 100%;
-    left: 50px;
     z-index: 1000;
     background: white;
     border-radius: 8px;
@@ -23,7 +20,6 @@
     padding: 12px;
 }
 
-/* react-colorful sizing override, optional */
 .color-picker-popover .react-colorful {
     width: 200px;
     height: 200px;

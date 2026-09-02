@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { HexColorPicker } from "react-colorful";
 import "./ColorPickerField.css";
 
@@ -9,11 +10,16 @@ interface ColorPickerFieldProps {
 
 const ColorPickerField: React.FC<ColorPickerFieldProps> = ({ color, onChange }) => {
     const [isOpen, setIsOpen] = useState<boolean>(false);
+    const [position, setPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+    const swatchRef = useRef<HTMLButtonElement>(null);
     const popoverRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
-            if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+            if (
+                popoverRef.current && !popoverRef.current.contains(e.target as Node) &&
+                swatchRef.current && !swatchRef.current.contains(e.target as Node)
+            ) {
                 setIsOpen(false);
             }
         };
@@ -21,18 +27,35 @@ const ColorPickerField: React.FC<ColorPickerFieldProps> = ({ color, onChange }) 
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    const handleToggle = () => {
+        if (!isOpen && swatchRef.current) {
+            const rect = swatchRef.current.getBoundingClientRect();
+            setPosition({
+                top: rect.top + window.scrollY, // opens upward, anchored above the swatch
+                left: rect.right + window.scrollX + 8, // to the right of the swatch
+            });
+        }
+        setIsOpen(!isOpen);
+    };
+
     return (
         <div className="color-picker-field">
             <button
+                ref={swatchRef}
                 type="button"
                 className="color-picker-swatch"
                 style={{ backgroundColor: color }}
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={handleToggle}
             />
-            {isOpen && (
-                <div ref={popoverRef} className="color-picker-popover">
+            {isOpen && createPortal(
+                <div
+                    ref={popoverRef}
+                    className="color-picker-popover"
+                    style={{ position: "absolute", top: position.top, left: position.left, transform: "translateY(-100%)" }}
+                >
                     <HexColorPicker color={color} onChange={onChange} />
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );
