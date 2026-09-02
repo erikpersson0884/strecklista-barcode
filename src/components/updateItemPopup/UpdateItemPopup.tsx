@@ -15,17 +15,16 @@ const UpdateItemPopup: React.FC<UpdateItemPopupProps> = ({item}) => {
     const [ newExternalId, setNewExternalId] = React.useState<string>(item.externalId || '');
 
     const handleUpdateItem = async () => {
-            const newItem: Partial<Item> = { externalId: newExternalId, internalPrice: item.internalPrice };
+        const newItem: Partial<Item> = { externalId: newExternalId, internalPrice: item.internalPrice };
 
-            const success = await updateItem(item.id, newItem);
-            if (success) closeModal();
-        // }
+        const success = await updateItem(item.id, newItem);
+        if (success) closeModal();
     }
 
 
     return (
         <ActionPopupWindow
-            title="Uppdatera Vara"
+            title={"Uppdatera: " + item.name}
             acceptButtonText="Uppdatera"
             onAccept={handleUpdateItem}
         >
