@@ -3,13 +3,17 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 
 const ProtectedRoute: React.FC = () => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, isLoggingIn } = useAuth()
 
-    if (!isAuthenticated) {
-        return <Navigate to="/login" replace />;
+    if (isLoggingIn) {
+        return <div>Loggar in...</div>
     }
 
-    return <Outlet />;
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />
+    }
+
+    return <Outlet />
 };
 
 export default ProtectedRoute;

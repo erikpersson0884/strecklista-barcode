@@ -28,24 +28,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const handleTokenUpdate = (token: string) => {
         try {
             const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-            if (!payload.exp) {
-                setIsLoggingIn(false);
-                return;
-            }
+            if (!payload.exp) return;
 
             const currentTime = Math.floor(Date.now() / 1000);
             const timeUntilExpiry = (payload.exp - currentTime) * 1000;
 
             if (timeUntilExpiry <= 0) {
                 logout();
-                setIsLoggingIn(false);
                 return;
             }
 
             setAuthTokenInAxios(token);
             setIsAuthenticated(true);
             localStorage.setItem("authToken", token);
-            setIsLoggingIn(false);
 
             const warningTimeMs = 2 * 60 * 1000;
             const warningTimer = setTimeout(() => {
@@ -64,6 +59,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch (err) {
             console.error('Error parsing token for auto-logout', err);
             logout();
+        } finally {
             setIsLoggingIn(false);
         }
     };
